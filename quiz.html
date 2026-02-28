@@ -336,12 +336,9 @@
         <!-- Step 3: Result -->
         <div id="result-screen" class="hidden">
             <h1>Yay! Done! 🎉</h1>
-            <p id="thank-you">Thanks for playing! 💖</p>
+            <p id="thank-you">Thanks for playing! I'll check your answers soon. 💖</p>
             <div style="font-size: 5rem; margin: 20px 0;">🌈</div>
-            <p style="margin-bottom: 20px; font-size: 0.9rem; color: #888;">To let Pragya see your answers, click the button below! �</p>
-            <button id="whatsapp-btn" style="background-color: #25D366; margin-bottom: 10px;">Send to Pragya 📱</button>
-            <br>
-            <button onclick="location.reload()" style="background-color: #ccc; font-size: 0.9rem;">Back to Start</button>
+            <button onclick="location.reload()">Back to Start</button>
         </div>
     </div>
 
@@ -434,28 +431,30 @@
         }
 
         function saveResults() {
-            // Save to LocalStorage (still good for personal records)
-            const allResponses = JSON.parse(localStorage.getItem('pragya_responses') || '[]');
-            allResponses.push({
+            const newResponse = {
                 name: userName,
                 timestamp: new Date().toLocaleString(),
                 responses: answers
-            });
-            localStorage.setItem('pragya_responses', JSON.stringify(allResponses));
-
-            // Setup WhatsApp link
-            const whatsappBtn = document.getElementById('whatsapp-btn');
-            whatsappBtn.onclick = function() {
-                let message = `Hey Pragya! ✨ I just played your quiz!\n\nName: *${userName}*\n\n`;
-                answers.forEach((ans, i) => {
-                    message += `*Q${i+1}*: ${ans.answer}\n`;
-                });
-                message += `\nGo check my results! 💖`;
-                
-                const encodedMessage = encodeURIComponent(message);
-                // Replace with your number or just leave it blank to select a contact
-                window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
             };
+
+            // 1. Save to LocalStorage (still good for personal records)
+            const localResponses = JSON.parse(localStorage.getItem('pragya_responses') || '[]');
+            localResponses.push(newResponse);
+            localStorage.setItem('pragya_responses', JSON.stringify(localResponses));
+
+            // 2. SILENT CLOUD SYNC: Send to a private bucket on KVdb.io
+            // This is how you'll see their answers even if they play from home!
+            const bucketName = 'pragya_secret_quiz_6789_abcd_efgh'; // Unique bucket name
+            const syncId = Date.now() + Math.random().toString(36).substring(7);
+            
+            fetch(`https://kvdb.io/${bucketName}/${syncId}`, {
+                method: 'POST',
+                body: JSON.stringify(newResponse)
+            }).then(() => {
+                console.log("Cloud sync successful! 🤫");
+            }).catch(err => {
+                console.error("Sync error:", err);
+            });
 
             // Show result screen
             document.getElementById('quiz-screen').classList.add('hidden');

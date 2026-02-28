@@ -3,32 +3,463 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Star Catcher ✨</title>
-    <link rel="stylesheet" href="style.css">
+    <title>All About Pragya ✨</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cute-pink: #ffb7c5;
+            --soft-purple: #e2c0ff;
+            --light-yellow: #fff9c4;
+            --text-brown: #5d4037;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        body {
+            background-color: var(--cute-pink);
+            color: var(--text-brown);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--white);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ff6b81;
+        }
+
+        #name-screen {
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        .home-photo {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            object-fit: cover;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .photo-1 { left: -30px; top: -10px; transform: rotate(-15deg); }
+        .photo-2 { right: -30px; top: 30px; transform: rotate(15deg); }
+        .photo-3 { left: -20px; bottom: 10px; transform: rotate(10deg); }
+        .photo-4 { right: -10px; bottom: -20px; transform: rotate(-10deg); }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+                max-width: 95%;
+            }
+            .home-photo {
+                width: 60px;
+                height: 60px;
+            }
+            .photo-1 { left: -10px; top: -5px; }
+            .photo-2 { right: -10px; top: 15px; }
+            .photo-3 { left: -5px; bottom: 5px; }
+            .photo-4 { right: -5px; bottom: -10px; }
+            
+            .sticker-bg {
+                width: 120px !important;
+                height: 120px !important;
+                bottom: 5px !important;
+                right: 5px !important;
+            }
+            .options {
+                width: 100% !important;
+            }
+            .question-card {
+                padding: 15px !important;
+                min-height: auto !important;
+            }
+            .question-text {
+                font-size: 1.2rem !important;
+            }
+        }
+
+        .home-emoji-rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .big-emoji {
+            position: absolute;
+            font-size: 2.5rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        .input-group {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 25px;
+        }
+
+        #name-screen h1, #name-screen p {
+            position: relative;
+            z-index: 2;
+        }
+
+        #name-screen button {
+            position: relative;
+            z-index: 2;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 20px;
+            border: 3px solid var(--soft-purple);
+            border-radius: 15px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #ba68c8;
+        }
+
+        button {
+            background-color: var(--soft-purple);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 0 #b39ddb;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background-color: #d1a3ff;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .question-card {
+            display: none;
+            text-align: left;
+            position: relative;
+            padding: 30px;
+            border-radius: 30px;
+            min-height: 400px;
+            overflow: visible; /* Allow sticker to pop out slightly */
+            background: rgba(255, 255, 255, 0.9);
+            border: 4px solid var(--soft-purple);
+            box-shadow: 10px 10px 0px var(--soft-purple);
+        }
+
+        .question-card.active {
+            display: flex;
+            flex-direction: column;
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        .sticker-bg {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 180px;
+            height: 180px;
+            opacity: 1; /* Always visible */
+            z-index: 1;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: rotate(3deg);
+        }
+
+        .question-card:hover .sticker-bg {
+            transform: scale(1.1) rotate(-3deg);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            color: #ff4757;
+            text-shadow: 1px 1px 0px white;
+            position: relative;
+            z-index: 2;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            position: relative;
+            z-index: 2;
+            width: 60%; /* Make room for the image on the right */
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid var(--soft-purple);
+            padding: 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            color: var(--text-brown);
+            box-shadow: 4px 4px 0px var(--soft-purple);
+        }
+
+        .option-btn:hover {
+            background: var(--light-yellow);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--soft-purple);
+        }
+
+        /* Floating emojis animation */
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 3s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #ff6b81;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #thank-you {
+            font-size: 1.5rem;
+        }
+    </style>
 </head>
 <body>
-    <div id="game-container">
-        <div id="ui">
-            <div id="score">Stars: 0</div>
-            <div id="lives">Lives: ❤️❤️❤️</div>
-        </div>
-        
-        <div id="start-screen">
-            <h1>Star Catcher ✨</h1>
-            <p>Catch the falling stars and hearts!</p>
-            <button id="start-btn">Start Playing!</button>
+    <div class="container">
+        <!-- Step 1: Name Entry -->
+        <div id="name-screen">
+            <div class="home-emoji-rain">
+                <span class="big-emoji" style="top: -20px; left: 10px; animation-delay: 0.2s;">✨</span>
+                <span class="big-emoji" style="top: 10px; right: 0; animation-delay: 0.5s;">💖</span>
+                <span class="big-emoji" style="bottom: 0; left: 20px; animation-delay: 0.8s;">🌈</span>
+                <span class="big-emoji" style="top: 50%; right: -20px; animation-delay: 1.1s;">🍭</span>
+                <span class="big-emoji" style="top: 30%; left: -30px; animation-delay: 0s;">🦋</span>
+            </div>
+            <img src="images/c1.jpeg" class="home-photo photo-1" alt="Pragya" onerror="this.style.display='none'">
+            <img src="images/c2.jpeg" class="home-photo photo-2" alt="Pragya" onerror="this.style.display='none'">
+            <img src="images/c3.jpeg" class="home-photo photo-3" alt="Pragya" onerror="this.style.display='none'">
+            <img src="images/c4.jpeg" class="home-photo photo-4" alt="Pragya" onerror="this.style.display='none'">
+            
+            <h1>Hi! I'm Pragya ✨</h1>
+            <p style="margin-bottom: 20px;">Wanna see how well you know me?</p>
+            <div class="input-group">
+                <input type="text" id="friend-name" placeholder="Enter your name..." required>
+            </div>
+            <button onclick="startQuiz()">Let's Go! 🚀</button>
         </div>
 
-        <div id="game-over" class="hidden">
-            <h1>Game Over! 🌈</h1>
-            <p>Your Score: <span id="final-score">0</span></p>
-            <button id="restart-btn">Try Again?</button>
+        <!-- Step 2: Quiz -->
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="question-container">
+                <!-- Questions will be injected here -->
+            </div>
         </div>
 
-        <div id="player">🐱</div>
-        <div id="stars-container"></div>
+        <!-- Step 3: Result -->
+        <div id="result-screen" class="hidden">
+            <h1>Yay! Done! 🎉</h1>
+            <p id="thank-you">Thanks for playing! I'll check your answers soon. 💖</p>
+            <div style="font-size: 5rem; margin: 20px 0;">🌈</div>
+            <button onclick="location.reload()">Back to Start</button>
+        </div>
     </div>
-    <script src="script.js"></script>
+
+    <script>
+        const questions = [
+            { q: "What do you think Pragya does first thing in the morning?", a: ["Checks her phone immediately 📱", "Hits snooze 10 times 😴", "Jumps out of bed full of energy ⚡", "Stares at the ceiling for 20 minutes 😶"] },
+            { q: "If Pragya was a food, she would be…", a: ["Pizza – everyone loves her 🍕", "Chilli – spicy and bold 🌶️", "Ice cream – sweet and fun 🍦", "Coffee – you can't start the day without her ☕"] },
+            { q: "What would Pragya do if she won 1 crore rupees?", a: ["Travel the whole world ✈️", "Go on a massive shopping spree 🛍️", "Save every single penny 🏦", "Spend it all on food 🍔"] },
+            { q: "If Pragya was a movie character, she'd be…", a: ["The funny best friend 😂", "The boss who runs everything 👑", "The dramatic one who cries at everything 😭", "The mysterious cool girl 😎"] },
+            { q: "How does Pragya react when she's angry?", a: ["Silent treatment for days 🤐", "Rants and then forgets in 5 minutes 😤", "Acts totally fine but is NOT fine 🙂", "Cries while being angry 😭🔥"] },
+            { q: "What is Pragya's biggest weakness?", a: ["Cute animals 🐶", "Good food 🍩", "Online shopping at midnight 🛒", "A good anime 📺"] },
+            { q: "If Pragya had a theme song, it would be…", a: ["A peppy Bollywood banger 💃", "A dramatic sad song 🎭", "A confident girl-boss anthem 👸", "A random song she sings 24/7 🎶"] },
+            { q: "How late is Pragya usually?", a: ["Always on time (lol sure) ⏰", "10-15 mins late always 😅", "I'm on my way but hasn't left yet 🚶", "Arrives before everyone else 🏃"] },
+            { q: "How long did it take Pragya to open up and become your real friend?", a: ["Instantly – she never stopped talking 😂", "A few weeks of slow trust building 🌱", "Took forever but worth it 🥹", "Still not sure she's fully opened up 👀"] },
+            { q: "If Pragya and you had a fight, what would happen?", a: ["She'd apologize first even if it's your fault 😇", "Silent war for days then act normal 🤐", "She'd send a meme to break the ice 😂", "Full dramatic confrontation 🎭"] },
+            { q: "What kind of friend is Pragya?", a: ["The therapist friend – always gives advice 🧠", "The chaotic one – always dragging you into plans 😈", "The mom friend – checks if you ate 🍱", "The vibe friend – just fun to be around 🌈"] },
+            { q: "What would Pragya do if you called her crying at 2am?", a: ["Pick up immediately no questions asked 📞", "Call back in the morning oops 😅", "Stay on call the whole night 🌙", "Show up at your door with snacks 🍫"] },
+            { q: "What does Pragya do when you share your secret?", a: ["Keeps it forever, takes it to the grave 🤫", "Accidentally tells ONE person 😬", "Gives you a whole lecture about it 😤", "Hypes you up no matter what 🙌"] },
+            { q: "How does Pragya show she cares about you?", a: ["Checks on you randomly out of nowhere 💌", "Roasts you lovingly 24/7 😂", "Remembers every little thing you say 🥺", "Defends you to literally everyone 💪"] },
+            { q: "What would Pragya gift you on your birthday?", a: ["Something super thoughtful and personal 🎁", "Cash because she panicked 💸", "Takes you out for food 🍰", "A last minute gift but somehow perfect 🎀"] },
+            { q: "If your friend group was a TV show, Pragya would be…", a: ["The main character everything revolves around 👑", "The funny sidekick stealing every scene 😂", "The mysterious one with the most drama 🎭", "The sweet one everyone protects 🥰"] },
+            { q: "How does Pragya act when you make a new friend?", a: ["Fully welcomes them immediately 🤗", "Quietly judges them for a while 👁️", "Gets a tiny bit jealous not gonna lie 😅", "Becomes best friends with them faster than you 😭"] },
+            { q: "What is Pragya's friendship love language?", a: ["Long voice notes at random hours 🎙️", "Sending memes that remind her of you 😂", "Random \"I miss you\" texts out of nowhere 💕", "Planning trips and outings all the time ✈️"] },
+            { q: "If Pragya and you were stranded on an island together, what happens?", a: ["She'd take full charge and make a survival plan 🗺️", "You'd both panic and cry together 😭", "She'd somehow find food and make it fun 🌴", "She'd blame you for getting stranded 😂"] },
+            { q: "How would Pragya describe your friendship in one word?", a: ["Chaotic 🔥", "Soulmates 🥹", "Iconic 👑", "Irreplaceable 💖"] }
+        ];
+
+        let currentQuestion = 0;
+        let userName = "";
+        let answers = [];
+
+        function startQuiz() {
+            const nameInput = document.getElementById('friend-name');
+            if (!nameInput.value.trim()) {
+                alert("Please enter your name first! 🌸");
+                return;
+            }
+            userName = nameInput.value;
+            document.getElementById('name-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const container = document.getElementById('question-container');
+            const question = questions[currentQuestion];
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+
+            // List of your actual images!
+            const stickers = [
+                'images/c1.jpeg',
+                'images/c2.jpeg',
+                'images/c3.jpeg',
+                'images/c4.jpeg',
+                'images/c5.jpeg',
+                'images/c6.jpeg',
+                'images/c7.jpeg'
+            ];
+            const sticker = stickers[currentQuestion % stickers.length];
+            
+            // Random floating emojis for extra cuteness
+            const emojis = ['✨', '🌸', '💖', '🌈', '🍭', '🦋', '🎈'];
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+
+            container.innerHTML = `
+                <div class="question-card active">
+                    <div class="floating-emoji" style="top: 10px; left: 10px;">${randomEmoji}</div>
+                    <div class="floating-emoji" style="bottom: 20px; left: 50%; animation-delay: 1s;">🍬</div>
+                    <img src="${sticker}" class="sticker-bg" alt="Pragya Sticker" onerror="console.error('Failed to load image:', this.src); this.style.display='none';">
+                    <p class="question-text">${currentQuestion + 1}. ${question.q}</p>
+                    <div class="options">
+                        ${question.a.map(opt => `
+                            <button class="option-btn" onclick="selectOption('${opt.replace(/'/g, "\\'")}')">${opt}</button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectOption(option) {
+            answers.push({ question: questions[currentQuestion].q, answer: option });
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                saveResults();
+            }
+        }
+
+        function saveResults() {
+            const newResponse = {
+                name: userName,
+                timestamp: new Date().toLocaleString(),
+                responses: answers
+            };
+
+            // 1. Save to LocalStorage (still good for personal records)
+            const localResponses = JSON.parse(localStorage.getItem('pragya_responses') || '[]');
+            localResponses.push(newResponse);
+            localStorage.setItem('pragya_responses', JSON.stringify(localResponses));
+
+            // 2. SILENT CLOUD SYNC: Send to a private bucket on KVdb.io
+            // This is how you'll see their answers even if they play from home!
+            const bucketName = 'pragya_secret_quiz_6789_abcd_efgh'; // Unique bucket name
+            const syncId = Date.now() + Math.random().toString(36).substring(7);
+            
+            fetch(`https://kvdb.io/${bucketName}/${syncId}`, {
+                method: 'POST',
+                body: JSON.stringify(newResponse)
+            }).then(() => {
+                console.log("Cloud sync successful! 🤫");
+            }).catch(err => {
+                console.error("Sync error:", err);
+            });
+
+            // Show result screen
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+        }
+    </script>
 </body>
 </html>

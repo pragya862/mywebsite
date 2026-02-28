@@ -121,17 +121,43 @@
     </div>
 
     <script>
-        function loadResponses() {
-            const list = document.getElementById('responses-list');
-            const data = JSON.parse(localStorage.getItem('pragya_responses') || '[]');
+        const bucketName = 'pragya_secret_quiz_6789_abcd_efgh'; // Must match quiz.html
 
-            if (data.length === 0) {
+        async function loadResponses() {
+            const list = document.getElementById('responses-list');
+            
+            // 1. Get Local Responses (from your own tests)
+            const localData = JSON.parse(localStorage.getItem('pragya_responses') || '[]');
+
+            // 2. Get Cloud Responses (from your friends' devices)
+            let cloudData = [];
+            try {
+                // Fetch all keys from our secret bucket
+                const response = await fetch(`https://kvdb.io/${bucketName}/?format=json`);
+                const keys = await response.json();
+                
+                // Fetch each response value
+                for (let key of keys) {
+                    const dataResp = await fetch(`https://kvdb.io/${bucketName}/${key}`);
+                    const dataJson = await dataResp.json();
+                    cloudData.push(dataJson);
+                }
+            } catch (err) {
+                console.error("Error fetching cloud data:", err);
+            }
+
+            // Combine both, but filter out duplicates if they happen
+            // We'll use a unique key (name + timestamp) to avoid duplicates
+            const combinedData = [...localData, ...cloudData];
+            const uniqueData = Array.from(new Map(combinedData.map(item => [item.name + item.timestamp, item])).values());
+
+            if (uniqueData.length === 0) {
                 list.innerHTML = '<div class="no-data">No responses yet! Send the quiz link to your friends. ✨</div>';
                 return;
             }
 
             // Reverse to show newest first
-            list.innerHTML = data.reverse().map((resp, index) => `
+            list.innerHTML = uniqueData.reverse().map((resp, index) => `
                 <div class="response-card" onclick="toggleDetails(${index})">
                     <div class="response-header">
                         <span class="friend-name">${resp.name} 💖</span>
@@ -154,17 +180,29 @@
             el.classList.toggle('active');
         }
 
-        function clearData() {
-            if (confirm("Are you sure you want to clear all responses? This cannot be undone!")) {
+        async function clearData() {
+            if (confirm("Are you sure you want to clear all responses? This will delete both Local and Cloud data!")) {
                 localStorage.removeItem('pragya_responses');
+                
+                // Clear Cloud Data
+                try {
+                    const response = await fetch(`https://kvdb.io/${bucketName}/?format=json`);
+                    const keys = await response.json();
+                    for (let key of keys) {
+                        await fetch(`https://kvdb.io/${bucketName}/${key}`, { method: 'DELETE' });
+                    }
+                } catch (err) {
+                    console.error("Error clearing cloud data:", err);
+                }
+
                 loadResponses();
             }
         }
 
         loadResponses();
         
-        // Refresh every 5 seconds
-        setInterval(loadResponses, 5000);
+        // Refresh every 10 seconds (don't over-fetch the cloud)
+        setInterval(loadResponses, 10000);
     </script>
 </body>
 </html>
