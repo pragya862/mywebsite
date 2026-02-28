@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pragya's Secret Dashboard 🤫</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cute-pink: #ffb7c5;
+            --soft-purple: #e2c0ff;
+            --text-brown: #5d4037;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        body {
+            background-color: var(--soft-purple);
+            color: var(--text-brown);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ba68c8;
+            margin-bottom: 30px;
+        }
+
+        .response-card {
+            background: #fdf6ff;
+            border: 2px solid var(--soft-purple);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .response-card:hover {
+            transform: scale(1.01);
+            background: #f8edff;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .friend-name {
+            font-size: 1.4rem;
+            color: #ff6b81;
+        }
+
+        .timestamp {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .details {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--soft-purple);
+        }
+
+        .details.active {
+            display: block;
+        }
+
+        .answer-row {
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .q { font-weight: bold; color: #7e57c2; }
+        .a { color: var(--text-brown); margin-left: 10px; }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #999;
+        }
+
+        .clear-btn {
+            display: block;
+            margin: 20px auto 0;
+            background: #ff8a80;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Friend Responses 🌸</h1>
+        <div id="responses-list">
+            <!-- Responses will be injected here -->
+        </div>
+        <button class="clear-btn" onclick="clearData()">Clear All Responses</button>
+    </div>
+
+    <script>
+        function loadResponses() {
+            const list = document.getElementById('responses-list');
+            const data = JSON.parse(localStorage.getItem('pragya_responses') || '[]');
+
+            if (data.length === 0) {
+                list.innerHTML = '<div class="no-data">No responses yet! Send the quiz link to your friends. ✨</div>';
+                return;
+            }
+
+            // Reverse to show newest first
+            list.innerHTML = data.reverse().map((resp, index) => `
+                <div class="response-card" onclick="toggleDetails(${index})">
+                    <div class="response-header">
+                        <span class="friend-name">${resp.name} 💖</span>
+                        <span class="timestamp">${resp.timestamp}</span>
+                    </div>
+                    <div id="details-${index}" class="details">
+                        ${resp.responses.map(r => `
+                            <div class="answer-row">
+                                <p class="q">Q: ${r.question}</p>
+                                <p class="a">A: ${r.answer}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleDetails(index) {
+            const el = document.getElementById(`details-${index}`);
+            el.classList.toggle('active');
+        }
+
+        function clearData() {
+            if (confirm("Are you sure you want to clear all responses? This cannot be undone!")) {
+                localStorage.removeItem('pragya_responses');
+                loadResponses();
+            }
+        }
+
+        loadResponses();
+        
+        // Refresh every 5 seconds
+        setInterval(loadResponses, 5000);
+    </script>
+</body>
+</html>
