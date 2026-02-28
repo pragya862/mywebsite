@@ -1,0 +1,123 @@
+:root {
+    --pastel-pink: #ffd1dc;
+    --pastel-blue: #b4e1ff;
+    --pastel-yellow: #fff9c4;
+    --pastel-purple: #e1bee7;
+    --text-color: #5d4037;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Fredoka One', cursive;
+    user-select: none;
+}
+
+body {
+    background-color: var(--pastel-pink);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#game-container {
+    width: 100%;
+    max-width: 600px;
+    height: 80vh;
+    background-color: var(--pastel-blue);
+    border: 8px solid white;
+    border-radius: 30px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow: hidden;
+    cursor: none; /* Hide cursor to show player instead */
+}
+
+#ui {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 10;
+    color: var(--text-color);
+    font-size: 1.5rem;
+}
+
+#start-screen, #game-over {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    background-color: white;
+    padding: 30px;
+    border-radius: 20px;
+    z-index: 100;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    color: var(--text-color);
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+p {
+    margin-bottom: 20px;
+}
+
+button {
+    background-color: var(--pastel-purple);
+    border: none;
+    padding: 12px 25px;
+    border-radius: 15px;
+    font-size: 1.2rem;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+button:hover {
+    transform: scale(1.1);
+    background-color: #ba68c8;
+}
+
+#player {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 50px;
+    z-index: 5;
+    pointer-events: none;
+    transition: transform 0.1s ease-out;
+}
+
+.star, .heart {
+    position: absolute;
+    font-size: 30px;
+    top: -50px;
+}
+
+.star {
+    color: var(--pastel-yellow);
+}
+
+.heart {
+    color: #ff8a80;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh);
+    }
+}
